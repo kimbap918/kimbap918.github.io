@@ -302,7 +302,20 @@ LKI18N.add({
   "닉네임 (선택, 홈 화면에 캐릭터 클릭 시 표시)":{en:"Nickname (optional, shown when the character is clicked on the home screen)",zh:"昵称(可选，在主页点击角色时显示)",ja:"ニックネーム(任意、ホーム画面でキャラをクリック時に表示)"},
   "프레임":{en:"Frame",zh:"帧",ja:"フレーム"},
   "이모티콘":{en:"Emote",zh:"表情",ja:"エモート"},
+  "시트 저장":{en:"Save sheet",zh:"保存设定图",ja:"シート保存"},
+  "시트 만드는 중…":{en:"Making sheet…",zh:"生成中…",ja:"作成中…"},
+  "코디 렌더링 시트":{en:"Outfit render sheet",zh:"时装渲染图",ja:"コーデレンダリングシート"},
+  "정면":{en:"Front",zh:"正面",ja:"正面"},
+  "측면 (오른쪽)":{en:"Side (right)",zh:"侧面(右)",ja:"側面(右)"},
+  "측면 (왼쪽)":{en:"Side (left)",zh:"侧面(左)",ja:"側面(左)"},
+  "후면":{en:"Back",zh:"背面",ja:"背面"},
+  "착용 아이템":{en:"Equipped items",zh:"穿戴道具",ja:"着用アイテム"},
+  "시트를 만들지 못했어요. 잠시 후 다시 시도해주세요.":{en:"Could not make the sheet. Please try again shortly.",zh:"生成失败，请稍后再试。",ja:"シートを作成できませんでした。しばらくしてから再試行してください。"},
   "렌더링 중…":{en:"Rendering…",zh:"渲染中…",ja:"レンダリング中…"},
+  "엔진 로드 중…":{en:"Loading engine…",zh:"引擎加载中…",ja:"エンジン読み込み中…"},
+  "경과 시간(초)":{en:"Elapsed (sec)",zh:"已用时间(秒)",ja:"経過時間(秒)"},
+  "예상 시간(초)":{en:"Estimated (sec)",zh:"预计时间(秒)",ja:"予想時間(秒)"},
+  "예상보다 오래 걸리고 있어요. 창을 닫지 말고 기다려주세요.":{en:"Taking longer than expected. Please keep this tab open.",zh:"比预计时间更久，请不要关闭页面。",ja:"予想より時間がかかっています。ページを閉じずにお待ちください。"},
   "기본옷 색상":{en:"Base color",zh:"基础色",ja:"基本色"},
   "이동속도":{en:"Speed",zh:"移速",ja:"移動速度"},
   "잔상 종류":{en:"Trail type",zh:"残影种类",ja:"残像種類"},
@@ -361,6 +374,19 @@ LKI18N.addTh({
 "프레임":"เฟรม",
 "이모티콘":"อีโมติคอน",
 "렌더링 중…":"กำลังเรนเดอร์…",
+"시트 저장":"บันทึกชีท",
+"시트 만드는 중…":"กำลังสร้างชีท…",
+"코디 렌더링 시트":"ชีทเรนเดอร์ชุดแต่งตัว",
+"정면":"ด้านหน้า",
+"측면 (오른쪽)":"ด้านข้าง (ขวา)",
+"측면 (왼쪽)":"ด้านข้าง (ซ้าย)",
+"후면":"ด้านหลัง",
+"착용 아이템":"ไอเทมที่สวมใส่",
+"시트를 만들지 못했어요. 잠시 후 다시 시도해주세요.":"สร้างชีทไม่สำเร็จ กรุณาลองใหม่ภายหลัง",
+"엔진 로드 중…":"กำลังโหลดเอนจิน…",
+"경과 시간(초)":"เวลาที่ผ่านไป (วินาที)",
+"예상 시간(초)":"เวลาโดยประมาณ (วินาที)",
+"예상보다 오래 걸리고 있어요. 창을 닫지 말고 기다려주세요.":"ใช้เวลานานกว่าที่คาดไว้ กรุณาอย่าปิดหน้านี้",
 "기본옷 색상":"สีชุดพื้นฐาน",
 "이동속도":"ความเร็วในการเคลื่อนที่",
 "잔상 종류":"ประเภทภาพเงาตกค้าง",
@@ -488,6 +514,7 @@ LKI18N.init();
           배경 포함
         </label>
         <button id="saveImageBtn">이미지 저장</button>
+        <button id="saveSheetBtn" type="button">시트 저장</button>
         <button id="saveTextBtn">TXT 저장</button>
         <button id="runnerRegisterBtn" class="runner-register-btn" type="button">홈 러너로 등록</button>
         <button id="runnerManageBtn" class="runner-delete-btn" type="button">내 러너 관리</button>
@@ -579,8 +606,156 @@ LKI18N.init();
   </div>
 </div>
 
+<!-- 시작 로딩 표시: 서버 응답 전까지 진행 막대와 예상/경과 시간을 보여주고, 탭 목록이 채워지면 닫는다. -->
+<style>
+#engineLoad{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);}
+#engineLoad[hidden]{display:none;}
+#engineLoad .el-box{width:320px;max-width:100%;padding:20px;border-radius:12px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);text-align:center;font-size:13px;}
+#engineLoad .el-title{font-size:15px;font-weight:700;margin-bottom:12px;}
+#engineLoad .el-bar{height:10px;border-radius:5px;overflow:hidden;background:var(--card);}
+#engineLoad .el-fill{height:100%;width:0;background:var(--accent);transition:width .25s linear;}
+#engineLoad .el-row{margin-top:8px;color:var(--text-dim);}
+#engineLoad .el-row b{color:var(--text);font-variant-numeric:tabular-nums;}
+</style>
+<div id="engineLoad" hidden role="status">
+  <div class="el-box">
+    <div class="el-title">엔진 로드 중…</div>
+    <div class="el-bar"><div class="el-fill" id="elFill"></div></div>
+    <div class="el-row"><span>경과 시간(초)</span> <b id="elSec" data-noi18n>0</b></div>
+    <div class="el-row"><span>예상 시간(초)</span> <b id="elEta" data-noi18n>60</b></div>
+    <div class="el-row" id="elSlow" hidden>예상보다 오래 걸리고 있어요. 창을 닫지 말고 기다려주세요.</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY="charsim_engine_load_sec", box=document.getElementById("engineLoad"), bar=document.getElementById("tabBar");
+  var eta=60;
+  try{ var saved=parseInt(localStorage.getItem(KEY),10); if(saved>=5&&saved<=300) eta=saved; }catch(e){}
+  document.getElementById("elEta").textContent=eta;
+  var t0=Date.now();
+  var timer=setInterval(function(){
+    var t=(Date.now()-t0)/1000;
+    if(t<1) return; // 금방 열리면 띄우지 않는다
+    box.hidden=false;
+    var pct=t<eta ? 90*t/eta : 90+9*(1-Math.exp(-(t-eta)/eta));
+    document.getElementById("elFill").style.width=pct+"%";
+    document.getElementById("elSec").textContent=Math.floor(t);
+    document.getElementById("elSlow").hidden=t<eta;
+  },250);
+  new MutationObserver(function(_,ob){
+    if(!bar.children.length) return;
+    ob.disconnect(); clearInterval(timer); box.hidden=true;
+    var t=Math.round((Date.now()-t0)/1000);
+    // 서버가 이미 깨어 있어 빨리 열린 경우는 예상 시간에 반영하지 않는다.
+    if(t>=10){ try{ localStorage.setItem(KEY,t); }catch(e){} }
+  }).observe(bar,{childList:true});
+})();
+</script>
 <script>window.CHARSIM_API_BASE = "https://latalekit-1.onrender.com";</script>
 <script src="app.js?v=51"></script>
+<!-- 코디 시트 저장: 정면/좌우 측면/후면 렌더와 착용 아이템 목록을 PNG 한 장으로 만든다(무기 제외). -->
+<script>
+(function(){
+  var btn=document.getElementById("saveSheetBtn");
+  var WEAPON=["무기","방패","로그나이프"];
+  function T(s){ return window.LKI18N ? LKI18N.t(s) : s; }
+
+  // Scale2x(EPX) - 픽셀아트용 2배 확대
+  function scale2x(src){
+    var w=src.width,h=src.height;
+    var a=new Uint32Array(src.getContext("2d").getImageData(0,0,w,h).data.buffer);
+    var out=document.createElement("canvas"); out.width=w*2; out.height=h*2;
+    var ctx=out.getContext("2d"), img=ctx.createImageData(w*2,h*2), o=new Uint32Array(img.data.buffer);
+    for(var y=0;y<h;y++) for(var x=0;x<w;x++){
+      var i=y*w+x, E=a[i], B=y?a[i-w]:E, H=y<h-1?a[i+w]:E, D=x?a[i-1]:E, F=x<w-1?a[i+1]:E;
+      var e0=E,e1=E,e2=E,e3=E;
+      if(B!==H && D!==F){
+        if(D===B && B!==F && D!==H) e0=D;
+        if(B===F && B!==D && F!==H) e1=F;
+        if(D===H && D!==B && H!==F) e2=D;
+        if(H===F && D!==H && B!==F) e3=F;
+      }
+      var k=y*2*w*2+x*2;
+      o[k]=e0; o[k+1]=e1; o[k+w*2]=e2; o[k+w*2+1]=e3;
+    }
+    ctx.putImageData(img,0,0);
+    return out;
+  }
+
+  // 투명 여백을 잘라낸 뒤 2배 확대
+  async function sprite(anim,wear,flip){
+    var bmp=await createImageBitmap(await renderFrameBlob(anim,true,0,wear));
+    var c=document.createElement("canvas"); c.width=bmp.width; c.height=bmp.height;
+    var ctx=c.getContext("2d");
+    if(flip){ ctx.translate(c.width,0); ctx.scale(-1,1); }
+    ctx.drawImage(bmp,0,0);
+    var d=ctx.getImageData(0,0,c.width,c.height).data, x0=c.width,y0=c.height,x1=-1,y1=-1;
+    for(var y=0;y<c.height;y++) for(var x=0;x<c.width;x++){
+      if(d[(y*c.width+x)*4+3]){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    }
+    if(x1<0){ x0=0;y0=0;x1=c.width-1;y1=c.height-1; }
+    var cut=document.createElement("canvas"); cut.width=x1-x0+1; cut.height=y1-y0+1;
+    cut.getContext("2d").drawImage(c,-x0,-y0);
+    return scale2x(cut);
+  }
+
+  async function build(){
+    var all=equippedForRender(), wear={};
+    Object.keys(all).forEach(function(t){ if(WEAPON.indexOf(t)<0) wear[t]=all[t]; });
+    var cls=state.gender==="M" ? "010" : "011";
+    var views=[
+      ["정면", await sprite("021_10_01_PREVIEW01",wear,false)],
+      ["측면 (오른쪽)", await sprite(cls+"_01_06_RUN",wear,true)],
+      ["측면 (왼쪽)", await sprite(cls+"_01_06_RUN",wear,false)],
+      ["후면", await sprite(cls+"_01_13_LADDER_MOVE_DOWN",wear,false)]
+    ];
+    var cellW=Math.max(180,Math.max.apply(null,views.map(function(v){return v[1].width;}))+40);
+    var cellH=Math.max.apply(null,views.map(function(v){return v[1].height;}))+60;
+    var tabs=Object.keys(wear), panelH=72+26*tabs.length;
+    var c=document.createElement("canvas");
+    c.width=cellW*views.length+20; c.height=70+cellH+panelH+20;
+    var g=c.getContext("2d");
+    g.textBaseline="top";
+    function box(x,y,w,h){ g.fillStyle="#34343a"; g.fillRect(x,y,w,h); }
+    function text(s,x,y,size,color,bold,max){
+      g.font=(bold?"bold ":"")+size+"px 'Malgun Gothic','Noto Sans KR',sans-serif";
+      g.fillStyle=color; g.fillText(s,x,y,max);
+    }
+    g.fillStyle="#26262a"; g.fillRect(0,0,c.width,c.height);
+    text(T("코디 렌더링 시트"),20,22,22,"#ebebf0",true);
+    views.forEach(function(v,n){
+      var x=10+n*cellW;
+      box(x,70,cellW-10,cellH-10);
+      text(T(v[0]),x+16,80,16,"#ebebf0",false,cellW-30);
+      g.drawImage(v[1],x+Math.floor((cellW-10-v[1].width)/2),108);
+    });
+    var py=70+cellH+10;
+    box(10,py,c.width-20,panelH-10);
+    text(T("착용 아이템"),26,py+12,16,"#ebebf0");
+    tabs.forEach(function(tab,n){
+      var it=itemsById[wear[tab]], y=py+44+n*26;
+      text(tabLabel(tab),26,y,13,"#aaaab4",false,200);
+      text(it ? it.name : String(wear[tab]),240,y,13,"#ebebf0",false,c.width-266);
+    });
+    return c;
+  }
+
+  btn.addEventListener("click", async function(){
+    if(btn.disabled || !Object.keys(state.equipped).length) return;
+    btn.disabled=true; btn.textContent="시트 만드는 중…";
+    try{
+      var c=await build();
+      var url=URL.createObjectURL(await new Promise(function(r){ c.toBlob(r,"image/png"); }));
+      downloadBlob(url,"latale_sheet_"+Date.now()+".png");
+      setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+    }catch(e){
+      showToast(T("시트를 만들지 못했어요. 잠시 후 다시 시도해주세요."));
+    }finally{
+      btn.disabled=false; btn.textContent="시트 저장";
+    }
+  });
+})();
+</script>
 <script>
 (function () {
   if (window.top !== window.self) return;

@@ -415,6 +415,10 @@ h3{border-bottom:1px solid var(--border-strong);padding:0 0 9px;margin-top:34px;
 .enh-group:not([open]) .enh-toggle .tg-less{display:none;}
 .enh-group[open]>summary{margin-bottom:8px;}
 .enh-group table{margin-top:0;}
+.totmat-cur{flex:1 0 100%;font-size:13px;font-weight:700;}
+.totmat-cur select{margin-left:6px;max-width:100%;font:inherit;font-weight:400;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg);color:inherit;}
+.totmat-list{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline;}
+.totmat-note{flex:1 0 100%;font-size:11.5px;color:var(--muted);}
 .totmat-lbl{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}
 .totmat-chip{font-size:13px;white-space:nowrap;}
 .totmat-chip b{margin-left:3px;color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;}
@@ -760,6 +764,10 @@ LKI18N.add({
   "이 아이템은 강화 경로가 없습니다.":{en:"This item has no enhance path.",zh:"该道具没有强化路径。",ja:"このアイテムには強化ルートがありません。"},
   "이 아이템 부류에는 인챈트 옵션 데이터가 없습니다.":{en:"There is no enchant-option data for this item category.",zh:"该道具类别没有附魔选项数据。",ja:"このアイテム分類にはエンチャントオプションのデータがありません。"},
   "총 필요 재료":{en:"Total materials needed",zh:"总计所需材料",ja:"合計必要素材"},
+  "현재 강화 단계":{en:"Current enhance level",zh:"当前强化阶段",ja:"現在の強化段階"},
+  "풀강까지 남은 재료":{en:"Materials left to max",zh:"强化至满级所需剩余材料",ja:"最大強化までの残り素材"},
+  "이미 최대 강화 단계입니다.":{en:"Already at max enhance level.",zh:"已达到最大强化阶段。",ja:"すでに最大強化段階です。"},
+  "모든 강화가 한 번에 성공할 때의 개수입니다.":{en:"Counts assume every enhancement succeeds on the first try.",zh:"数量按每次强化均一次成功计算。",ja:"すべての強化が一度で成功した場合の個数です。"},
   "분류":{en:"Category",zh:"分类",ja:"分類"},
   "검색 결과 없음":{en:"No results",zh:"无搜索结果",ja:"検索結果なし"},
   "자세히 보기":{en:"View details",zh:"查看详情",ja:"詳細を見る"},
@@ -964,6 +972,10 @@ LKI18N.addTh({
 "이 아이템은 강화 경로가 없습니다.":"ไอเทมนี้ไม่มีเส้นทางการตีบวก",
 "이 아이템 부류에는 인챈트 옵션 데이터가 없습니다.":"ไอเทมประเภทนี้ไม่มีข้อมูลออปชันเอนแชนต์",
 "총 필요 재료":"วัสดุที่ต้องใช้ทั้งหมด",
+"현재 강화 단계":"ขั้นการตีบวกปัจจุบัน",
+"풀강까지 남은 재료":"วัสดุที่เหลือจนตีบวกสูงสุด",
+"이미 최대 강화 단계입니다.":"ถึงขั้นการตีบวกสูงสุดแล้ว",
+"모든 강화가 한 번에 성공할 때의 개수입니다.":"จำนวนนี้คิดในกรณีที่ตีบวกสำเร็จทุกครั้ง",
 "분류":"หมวดหมู่",
 "검색 결과 없음":"ไม่พบผลการค้นหา",
 "자세히 보기":"ดูรายละเอียด",
@@ -1589,6 +1601,22 @@ function downloadCSV(id) {
   URL.revokeObjectURL(url);
 }
 
+// from번째 단계부터 끝까지의 재료 합계(모든 강화가 한 번에 성공하는 경우의 개수).
+function remainMatsHtml(chain, from) {
+  if (from >= chain.length) return '<span class="totmat-lbl">' + T('이미 최대 강화 단계입니다.') + '</span>';
+  const totals = new Map();
+  for (const s of chain.slice(from)) {
+    for (const [mid, cnt] of (s.up.mats || [])) {
+      totals.set(mid, (totals.get(mid) || 0) + cnt);
+    }
+  }
+  const chips = [...totals.entries()].map(([mid, cnt]) =>
+    '<span class="totmat-chip">' + matName(mid) + '<b>×' + cnt.toLocaleString() + '</b></span>').join('');
+  return '<span class="totmat-lbl">' + T(from ? '풀강까지 남은 재료' : '총 필요 재료') + '</span>' +
+    (chips || '-') +
+    '<div class="totmat-note">' + T('모든 강화가 한 번에 성공할 때의 개수입니다.') + '</div>';
+}
+
 function selectItem(id, rowEl) {
   document.querySelectorAll('#results .row').forEach(r => r.classList.remove('active'));
   if (rowEl) rowEl.classList.add('active');
@@ -1601,19 +1629,12 @@ function selectItem(id, rowEl) {
 
   const chain = buildUpgradeChain(id);
 
-  const totals = new Map();
-  for (const s of chain) {
-    for (const [mid, cnt] of (s.up.mats || [])) {
-      totals.set(mid, (totals.get(mid) || 0) + cnt);
-    }
-  }
-  const totalMats = totals.size
-    ? [...totals.entries()].map(([mid, cnt]) =>
-        '<span class="totmat-chip">' + matName(mid) + '<b>×' + cnt.toLocaleString() + '</b></span>').join('')
-    : '';
-
-  if (totalMats) {
-    out += '<div class="totmat"><span class="totmat-lbl">' + T('총 필요 재료') + '</span>' + totalMats + '</div>';
+  if (chain.some(s => s.up.mats && s.up.mats.length)) {
+    out += '<div class="totmat"><label class="totmat-cur">' + T('현재 강화 단계') +
+      ' <select id="curStage">' +
+      chain.map((s, i) => '<option value="' + i + '">' + s.fromName + '</option>').join('') +
+      '<option value="' + chain.length + '">' + chain[chain.length - 1].toName + '</option>' +
+      '</select></label><div id="remainMats" class="totmat-list"></div></div>';
   }
   if (chain.length === 0) {
     out += '<h3>강화 단계별 필요 재료</h3><p class="small">이 아이템은 강화 경로가 없습니다.</p>';
@@ -1663,6 +1684,14 @@ function selectItem(id, rowEl) {
   }
 
   detail.innerHTML = out;
+  const curSel = document.getElementById('curStage');
+  if (curSel) {
+    const showRemain = () => {
+      document.getElementById('remainMats').innerHTML = remainMatsHtml(chain, Number(curSel.value));
+    };
+    curSel.onchange = showRemain;
+    showRemain();
+  }
   // 좁은 화면에서는 목록이 위, 상세가 아래로 쌓이므로 선택 시 상세로
   // 자동 스크롤해준다 - 안 그러면 아래에 내용이 갱신된 걸 못 보고 지나침.
   if (window.innerWidth <= 720) {
