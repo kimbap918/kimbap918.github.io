@@ -305,6 +305,8 @@ footer.pg code{font-family:var(--mono);background:var(--surface-2);padding:1px 5
   .grid{grid-template-columns:330px 1fr}
   .listpane{display:flex;flex-direction:column}
   .listpane .listscroll{flex:1;min-height:0}
+  /* 틀 높이를 상세에 맞춘 동안에는 화면 높이 제한을 풀어 아래쪽 빈칸 없이 채운다 */
+  .listpane.fit .listscroll{max-height:none}
 
   .detail{max-height:none;overflow:visible;position:static;
     display:grid;grid-template-columns:1fr 1fr;align-content:start}
@@ -1653,8 +1655,9 @@ document.addEventListener("DOMContentLoaded", function(){ setTimeout(lkRerender,
   var lp = document.querySelector("#app-boss .listpane"), dt = document.getElementById("detail-boss");
   if(!lp || !dt) return;
   function sync(){
-    if(st.sel == null || !matchMedia("(min-width:901px)").matches){ lp.style.height = ""; return; }
+    if(st.sel == null || !matchMedia("(min-width:901px)").matches){ lp.style.height = ""; lp.classList.remove("fit"); return; }
     lp.style.height = dt.offsetHeight + "px";
+    lp.classList.add("fit");
   }
   if(window.ResizeObserver) new ResizeObserver(sync).observe(dt);
   addEventListener("resize", sync);
@@ -2094,8 +2097,9 @@ document.addEventListener("DOMContentLoaded", function(){ setTimeout(lkRerender,
   var lp = document.querySelector("#app-mob .listpane"), dt = document.getElementById("detail-mob");
   if(!lp || !dt) return;
   function sync(){
-    if(st.sel == null || !matchMedia("(min-width:901px)").matches){ lp.style.height = ""; return; }
+    if(st.sel == null || !matchMedia("(min-width:901px)").matches){ lp.style.height = ""; lp.classList.remove("fit"); return; }
     lp.style.height = dt.offsetHeight + "px";
+    lp.classList.add("fit");
   }
   if(window.ResizeObserver) new ResizeObserver(sync).observe(dt);
   addEventListener("resize", sync);
