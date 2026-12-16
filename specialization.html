@@ -2569,7 +2569,7 @@ LKI18N.init();
 #simView .sk-foot b{color:var(--g-gold);font-size:14px;}
 #simView .sk-foot .foot-hint{margin-left:auto;font-size:12px;color:var(--g-cyan);}
 
-/* SPF 별 스프라이트(SKILLCUSTOM_ICON_LEVEL) 로 별점 표시 */
+/* 별 스프라이트로 별점 표시 */
 #simView .stx{display:inline-block;width:1em;height:1em;vertical-align:-0.15em;
   background:var(--star) center/contain no-repeat;margin:0 0.2px;}
 #simView .stx.off{filter:grayscale(1) brightness(.42);opacity:.8;}
@@ -4870,7 +4870,7 @@ function renderMatCalc() {
     }, { image: false, captureEl: function () { return document.getElementById('simSummary'); } });
   }
 
-  // SPF에서 추출한 슬롯 스프라이트를 CSS 변수로
+  // 슬롯 스프라이트를 CSS 변수로
   var SS = window.SLOT_SPRITES || {};
   if (SS.open) sim.style.setProperty('--slot-open', 'url("' + SS.open + '")');
   if (SS.star) sim.style.setProperty('--star', 'url("' + SS.star + '")');
