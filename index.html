@@ -148,6 +148,7 @@ window.LKI18N=(function(){
     "스킬 특화":{en:"Skill Specialization",zh:"技能特化",ja:"スキル特化"},
     "라테일 몬스터 도감":{en:"Monster Codex",zh:"怪物图鉴",ja:"モンスター図鑑"},
     "경험치 인던 (beta)":{en:"EXP Dungeons (beta)",zh:"经验副本 (beta)",ja:"経験値ダンジョン (beta)"},
+    "코인 엘리 계산기":{"en": "Coin Ely Calculator", "zh": "硬币 Ely 计算器", "ja": "コイン Ely 計算機"},
     "다크/라이트 모드 전환":{en:"Toggle dark / light mode",zh:"切换深色/浅色模式",ja:"ダーク/ライト切替"},
     "오늘":{en:"Today",zh:"今日",ja:"今日"},
     "실시간":{en:"Live",zh:"实时",ja:"リアルタイム"},
@@ -167,6 +168,7 @@ window.LKI18N=(function(){
     "스킬 특화":"สกิลเฉพาะทาง",
     "보스 도감":"สารานุกรมบอส",
     "경험치 인던 (beta)":"ดันเจี้ยน EXP (beta)",
+    "코인 엘리 계산기":"เครื่องคำนวณ Ely จากเหรียญ",
     "다크/라이트 모드 전환":"สลับโหมดมืด/สว่าง",
     "오늘":"วันนี้",
     "실시간":"เรียลไทม์",
@@ -232,6 +234,7 @@ LKI18N.add({
   "스킬 특화":{en:"Skill Specialization",zh:"技能特化",ja:"スキル特化"},
   "직업별 스킬 특화 정보":{en:"Skill specialization info by job",zh:"各职业技能特化信息",ja:"職業別のスキル特化情報"},
   "경험치 인던 계산":{en:"EXP Dungeon Calculator",zh:"经验副本计算",ja:"経験値ダンジョン計算"},
+  "던전에서 얻은 코인을 팔면 몇 엘리일까?":{en:"How much Ely are your dungeon coins worth?",zh:"副本硬币卖出能得多少 Ely？",ja:"ダンジョンのコインは何 Ely になる？"},
   "인던별 획득 경험치·레벨업까지 완주 횟수":{en:"EXP per dungeon · clears needed to level up",zh:"各副本获得经验·升级所需完成次数",ja:"ダンジョン別の獲得経験値・レベルアップまでの完走回数"},
   "몬스터 HP 미니게임":{en:"Monster HP Minigame",zh:"怪物HP小游戏",ja:"モンスターHPミニゲーム"},
   "두 몬스터의 체력, 어느 쪽이 더 높을까?":{en:"Two monsters: which has more HP?",zh:"两只怪物，哪只体力更高？",ja:"2体のモンスター、HPが高いのはどっち？"},
@@ -279,6 +282,7 @@ LKI18N.addTh({
 "보스·일반 몬스터 스탯을 한 곳에서 조회":"ดูค่าสเตตัสของบอสและมอนสเตอร์ทั่วไปได้ในที่เดียว",
 "직업별 스킬 특화 정보":"ข้อมูลสกิลเฉพาะทางแยกตามอาชีพ",
 "경험치 인던 계산":"เครื่องคำนวณดันเจี้ยน EXP",
+"던전에서 얻은 코인을 팔면 몇 엘리일까?":"เหรียญจากดันเจี้ยนขายได้กี่ Ely?",
 "인던별 획득 경험치·레벨업까지 완주 횟수":"EXP ที่ได้ในแต่ละดันเจี้ยน · จำนวนครั้งที่ต้องเคลียร์จนเลเวลอัป",
 "두 몬스터의 체력, 어느 쪽이 더 높을까?":"มอนสเตอร์สองตัวนี้ ตัวไหนมี HP สูงกว่ากัน?",
 "방명록":"สมุดเยี่ยม",
@@ -677,6 +681,13 @@ footer .dom{
       <span class="tool-text">
         <h3>경험치 인던 계산 <span style="font-size:.75em;opacity:.7">(beta)</span></h3>
         <p>인던별 획득 경험치·레벨업까지 완주 횟수</p>
+      </span>
+    </a>
+    <a class="tool-card" href="https://kimbap918.github.io/coin.html">
+      <span class="tool-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACsAAAAoCAYAAABnyQNuAAAEjklEQVR42tWZwWvbVhzHv0/2ISOxyKGNRaJsGcUrNolpWBk5FJKCM3qYS44qcXBS2ErpJRTT/Q3tsrDLGLmMePbWHJdklG3xtvS2Q8jAGwltCB1d7MrtDkWxRymrtYP8XvRkS5Flu11/YGJLyvd9/PXv/d5PTwRNRiI62W3+nM1vVOAhvOgIzYj/kPikW+/ylc0v66Cd1CFuBrh58XIgrxa1zPxVkPMa9F9ElO7/DABI3bkH8uxFjxtnEtHJbr3LV6Y66tIWAODBwwo+/+PgWB3BDWgferXMwg0QJc6BPnhYwbVhGW6coaDZX68zHaoBwJWO4AY0mfoAJFQASl/Da37qXb5yZuEGgJhnHcFpgLxa1JLKuAEKQN8bYOepI25dAVCnY9Zwo2MLOzI0KMSkCCAHjAPB6dZcnb9qaHh01RbW7CoLOogcQFB8h7v+7TddFAQ5wIPKAYwNj9bpxKQIRoYGG3L57VztQy8gB0DOTZhKhzGYjjDGzob5f7pzqyHjpx99SE4+f1LTydV0Ckc6kgyoB8bFkgxs37X9vn43OcYiGOQHM+VwRoljZmW9nIhO9owMDQpnxHD1zNhb5OTzJ4fkkuj6p05OnMLG9j9VV2lAU2B2adRekUKbv8zZMDJKHHqXr9yHXq2oPSoz0OC04WqpZLyOia/u/9RwkvltU8AE5QgME3BIRPZSg4noZlJJMv+3qTQIBo2ayCJnASihbWEGpNXnOFiaAtnV8/aQ7QZtx6LAu9rBcHDS0VkuX19R1FUgt6VreSrF3s9+e6GlFFi+8tuRllOlceMszdfMQgJAActTKcytLR5dOWUC9gDKaeE6ZpdGQUIFrlazBJQieIynAvLH5CwJFYBgEHNri9CrP7Ljc2uLnl1tqNXKBGONi2lyEeF9duH0exday0WXWvreAJLKOPJqUbMuDH4uBZR3od/WAGmdE41JEeTUnZZgrVr6ba12RnNcCOqcZa5KMsh8CFAPUP1mFTEpAup2dtVYmY4GMd6bP1vPs2OPMpxWRokbgLQZoo0MABwc2pYzwvpNJV6/qsiBhqWEAtEGxQxo17ToewMGiBXOZhVLL3yHx3gqfrz25SHTZrcuyjjXqhHljY6sVgzaDGxNAzkAbO1iZmWdu4n0cxfIYZBz/3a+6IcAQKx33HSNjjBim/tcCRPwGsVrDvuKOipXsL//+Vc1p+7U5c3LiEZLrSNsNr9RiUr9YnrlrieBlsNqkqXG9qFXu3nxcoClQZ27/4dU2NpFTt3B6RMaW3oFut1Y5y4FdroPa0e9bVDa9L0BpDf3cW1Y5vYk2ASzusuAO+CybarRFKi5alsNsvmNCnn2omfmsy844HblMNVy0qOuzqyssz7i+22f/f4s1yvU+oOXMakYaOoWYlIEp09ouPe3iJy6w5Zc4rSZFpMiSE6c4tfvVuDtZv7WLtKb+8a9tOXnN/cGxGn3b2RoUMirRY2DbmOkN/cZXFTqF+ncgc2zBuJmy9IMTfejvMKZ3YtK/SKFc7PNT9DEPivdisyrRc0LrNW9Zp/0ELThsZDb8PoYisZ/Ad9U9q1k1M8AAAAASUVORK5CYII=" alt=""></span>
+      <span class="tool-text">
+        <h3>코인 엘리 계산기</h3>
+        <p>던전에서 얻은 코인을 팔면 몇 엘리일까?</p>
       </span>
     </a>
     <a class="tool-card" href="https://kimbap918.github.io/minigame.html">
